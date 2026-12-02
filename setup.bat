@@ -1,18 +1,56 @@
 @echo off
 rem Instalasi otomatis SIPERUNDUNG CCTV di Windows.
-rem Membuat .venv, memasang PyTorch (GPU NVIDIA jika ada, selain itu CPU), dependensi,
-rem model YOLO, video contoh, lalu menjalankan uji aturan deteksi.
+rem Memasang Python 3.12 jika belum ada, membuat .venv, memasang PyTorch (GPU NVIDIA jika ada,
+rem selain itu CPU), dependensi, model YOLO, video contoh, lalu menjalankan uji aturan deteksi.
 setlocal
 cd /d "%~dp0"
 
+set "PY_VERSION=3.12.10"
+set "PY_HOME=%LOCALAPPDATA%\Programs\Python\Python312"
+set "PY_CHECK=import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 12) else 1)"
+
 echo [1/7] Mengecek Python...
-python -c "import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 12) else 1)" >nul 2>nul
-if errorlevel 1 (
-    echo GAGAL: butuh Python 3.10 - 3.12 di PATH. Disarankan Python 3.12:
-    echo   winget install -e --id Python.Python.3.12
-    exit /b 1
+rem Urutan: python di PATH, lalu Python 3.12 yang terpasang tapi belum ada di PATH, lalu launcher py.
+python -c "%PY_CHECK%" >nul 2>nul
+if not errorlevel 1 (
+    set "PY=python"
+    goto :have_python
 )
-python --version
+if exist "%PY_HOME%\python.exe" (
+    set PY="%PY_HOME%\python.exe"
+    goto :have_python
+)
+py -3.12 -c "%PY_CHECK%" >nul 2>nul
+if not errorlevel 1 (
+    set "PY=py -3.12"
+    goto :have_python
+)
+
+echo Python 3.10 - 3.12 belum terpasang. Mengunduh Python %PY_VERSION% dari python.org...
+set "PY_INSTALLER=%TEMP%\python-%PY_VERSION%-amd64.exe"
+curl -fSL --progress-bar -o "%PY_INSTALLER%" "https://www.python.org/ftp/python/%PY_VERSION%/python-%PY_VERSION%-amd64.exe"
+if errorlevel 1 (
+    echo GAGAL mengunduh Python. Periksa koneksi internet, atau pasang manual dari
+    echo   https://www.python.org/downloads/  ^(centang "Add python.exe to PATH"^)
+    goto :fail
+)
+echo Memasang Python %PY_VERSION% ^(untuk pengguna ini saja, tanpa hak admin^)...
+"%PY_INSTALLER%" /quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 Include_test=0
+if errorlevel 1 (
+    echo GAGAL memasang Python. Jalankan "%PY_INSTALLER%" secara manual.
+    goto :fail
+)
+del "%PY_INSTALLER%" >nul 2>nul
+if not exist "%PY_HOME%\python.exe" (
+    echo GAGAL: Python terpasang tetapi tidak ditemukan di "%PY_HOME%".
+    goto :fail
+)
+rem PATH di jendela ini belum diperbarui, jadi pakai path lengkap.
+set PY="%PY_HOME%\python.exe"
+
+:have_python
+%PY% --version
+if errorlevel 1 goto :fail
 
 echo [2/7] Menyiapkan virtual environment .venv...
 rem .venv hasil salinan dari PC lain (misalnya ikut di file .rar) menunjuk ke Python milik PC itu
@@ -25,7 +63,7 @@ if exist ".venv\Scripts\python.exe" (
     )
 )
 if not exist ".venv\Scripts\python.exe" (
-    python -m venv .venv
+    %PY% -m venv .venv
     if errorlevel 1 goto :fail
 )
 set "VPY=.venv\Scripts\python.exe"
@@ -64,10 +102,17 @@ if errorlevel 1 goto :fail
 
 "%VPY%" -c "import torch, cv2, ultralytics; print('torch', torch.__version__, '| GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'tidak ada (CPU)', '| opencv', cv2.__version__, '| ultralytics', ultralytics.__version__)"
 echo.
-echo SELESAI. Jalankan:  run.bat   (atau run.bat --config config_demo.json untuk demo)
+echo SELESAI. Klik dua kali run.bat untuk menjalankan program.
+call :pause_if_double_clicked
 exit /b 0
 
 :fail
 echo.
 echo GAGAL pada langkah di atas. Periksa pesan error, lalu jalankan setup.bat lagi.
+call :pause_if_double_clicked
 exit /b 1
+
+:pause_if_double_clicked
+rem Diklik dua kali dari Explorer: tahan jendela supaya hasilnya bisa dibaca.
+echo %cmdcmdline% | find /i "%~nx0" >nul && pause
+exit /b 0

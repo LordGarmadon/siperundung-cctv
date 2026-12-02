@@ -13,12 +13,11 @@ Ikuti langkah ini secara berurutan. Laporkan hasil setiap langkah secara singkat
    - ubah `cv2.VideoCapture(self.source, cv2.CAP_DSHOW)` di `camera.py` menjadi `cv2.VideoCapture(self.source)`. Mintalah izin pengguna sebelum mengubah file ini.
 
 2. **Cek Python.** Jalankan `python --version`. Proyek butuh Python 3.10–3.12, disarankan 3.12.
-   - Jika tidak ada atau versinya tidak cocok, **minta izin pengguna dulu**, lalu pasang dengan `winget install -e --id Python.Python.3.12`.
-   - Setelah terpasang, minta pengguna membuka terminal baru agar PATH terbarui.
+   - Jika tidak ada atau versinya tidak cocok, `setup.bat` akan mengunduh dan memasang Python 3.12 sendiri (khusus pengguna ini, tanpa hak admin). **Beri tahu pengguna dan minta izin dulu** sebelum lanjut ke langkah 4.
 
 3. **Cek GPU.** Jalankan `nvidia-smi`. Jika ada GPU NVIDIA, PyTorch CUDA akan dipasang. Jika tidak ada, versi CPU yang dipasang. Beri tahu pengguna bahwa versi CPU jalan lebih lambat.
 
-4. **Jalankan instalasi.** Jalankan `setup.bat` dari folder proyek. Proses ini bisa memakan waktu 5–15 menit karena unduhan PyTorch sekitar 2–3 GB, jadi beri batas waktu yang panjang. Setup ini juga:
+4. **Jalankan instalasi.** Jalankan `setup.bat < nul` dari folder proyek (`< nul` mencegah `pause` di akhir script menunggu input). Proses ini bisa memakan waktu 5–15 menit karena unduhan PyTorch sekitar 2–3 GB, jadi beri batas waktu yang panjang. Setup ini juga:
    - mengunduh model `yolo11n-pose.pt`,
    - mengunduh video contoh ke `samples\people.mp4`,
    - menjalankan `tests\test_behavior.py`.

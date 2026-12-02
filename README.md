@@ -48,7 +48,7 @@ Laporan siswa dan laporan kamera tersimpan di `data/reports.json`.
 
 ## Instalasi di PC lain
 
-Cara termudah: jalankan `setup.bat`. Script ini mengecek Python, membuat `.venv`, lalu memasang PyTorch (versi GPU jika ada NVIDIA, versi CPU jika tidak), dependensi, model YOLO, dan video contoh, kemudian menjalankan tes.
+Cara termudah: klik dua kali `setup.bat`. Script ini memasang Python 3.12 jika belum ada (tanpa hak admin), membuat `.venv`, lalu memasang PyTorch (versi GPU jika ada NVIDIA, versi CPU jika tidak), dependensi, model YOLO, dan video contoh, kemudian menjalankan tes. Laptop harus tersambung internet.
 
 Dengan Claude Code: buka Claude Code di folder proyek ini, lalu ketik `/setup-project-cctv`. Claude akan memasang semuanya (termasuk Python jika belum ada, setelah meminta izin) dan memberikan petunjuk penggunaan. Isi perintahnya ada di `.claude/commands/setup-project-cctv.md`.
 
