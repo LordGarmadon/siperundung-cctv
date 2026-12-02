@@ -1,0 +1,29 @@
+{
+  "admin_code": "1234",
+  "camera": {
+    "name": "Kamera 1",
+    "location": "Lorong Kelas",
+    "source": 0,
+    "width": 1280,
+    "height": 720,
+    "model": "yolo11n-pose.pt",
+    "tracker": "bytetrack.yaml",
+    "detect_conf": 0.4,
+    "imgsz": 640,
+    "zones": [],
+    "rules": {
+      "crowd_radius": 1.0,
+      "crowd_min_others": 3,
+      "crowd_min_spread_deg": 200,
+      "crowd_seconds": 5.0,
+      "crowd_min_facing": 0,
+      "strike_speed": 2.5,
+      "strike_hits": 2,
+      "strike_window": 1.5,
+      "fall_window": 1.2,
+      "fall_hold": 0.6,
+      "loiter_seconds": 60,
+      "cooldown": 30
+    }
+  }
+}

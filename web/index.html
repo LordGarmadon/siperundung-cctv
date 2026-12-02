@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPERUNDUNG - Portal Pengaduan & Perlindungan Siswa SMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Inter Font -->
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar for Drawer/Modals */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .pulse-animation {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- TOP NAVBAR / HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">SIPERUNDUNG</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Portal Layanan Pengaduan & Perlindungan Siswa SMA</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <!-- Emergency Button -->
+                <button onclick="toggleModal('emergencyModal')" class="pulse-animation bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 transition shadow-md">
+                    <i data-lucide="phone-call" class="w-4 h-4 animate-bounce"></i>
+                    <span>Bantuan Darurat</span>
+                </button>
+
+                <!-- Role Switcher -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                    <button id="btnRoleSiswa" onclick="switchRole('siswa')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-indigo-600 shadow-sm">
+                        Portal Siswa
+                    </button>
+                    <button id="btnRoleAdmin" onclick="switchRole('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
+                        Dashboard Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- ==================== SISWA VIEW ==================== -->
+        <div id="siswaView" class="space-y-6">
+
+            <!-- Banner Safe Space -->
+            <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-800 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block bg-indigo-500/30 text-indigo-200 text-xs px-3 py-1 rounded-full font-medium mb-3 border border-indigo-400/30">
+                        Ruang Aman Siswa & Rahasia Terjamin
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kamu Tidak Sendirian. Suaramu Berharga.</h2>
+                    <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+                        Laporkan segala bentuk tindakan perundungan di lingkungan sekolah secara langsung atau anonim. Tim BK dan Keamanan Sekolah siap melindungimu.
+                    </p>
+                </div>
+                <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-8 translate-y-8">
+                    <i data-lucide="shield-check" class="w-64 h-64"></i>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation (Siswa) -->
+            <div class="flex border-b border-slate-200 space-x-6 text-sm font-medium">
+                <button id="tabBtnCreate" onclick="switchSiswaTab('create')" class="pb-3 border-b-2 border-indigo-600 text-indigo-600 font-semibold flex items-center space-x-2">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                    <span>Buat Laporan Baru</span>
+                </button>
+                <button id="tabBtnTrack" onclick="switchSiswaTab('track')" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span>Cek & Edit Status Laporan</span>
+                </button>
+            </div>
+
+            <!-- Tab Content 1: Formulir Laporan -->
+            <div id="siswaTabCreate" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8">
+                <form id="reportForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                    
+                    <!-- Anonymous Option Card -->
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="user-check" class="w-5 h-5 text-indigo-600 mt-0.5"></i>
+                            <div>
+                                <h4 class="text-sm font-semibold text-indigo-900">Opsi Kerahasiaan Identitas Pelapor</h4>
+                                <p class="text-xs text-indigo-700">Pilih apakah kamu ingin mencantumkan identitas atau melapor secara anonim.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4 bg-white px-3 py-1.5 rounded-lg border border-indigo-200 self-start sm:self-auto">
+                            <label class="flex items-center space-x-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                <input type="radio" name="isAnonymous" value="false" checked onchange="toggleIdentityFields(false)" class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Identitas Terbuka</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                <input type="radio" name="isAnonymous" value="true" onchange="toggleIdentityFields(true)" class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Kirim Anonim (Rahasia)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Reporter Info (Conditional) -->
+                    <div id="reporterFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Pelapor <span class="text-rose-500">*</span></label>
+                            <input type="text" id="reporterName" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Contoh: Budi Santoso">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas & Jurusan <span class="text-rose-500">*</span></label>
+                            <input type="text" id="reporterClass" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Contoh: XI IPA 2">
+                        </div>
+                    </div>
+
+                    <!-- Main Form Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Jenis Bullying -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Perundungan (Bullying) <span class="text-rose-500">*</span></label>
+                            <select id="bullyingType" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                <option value="" disabled selected>-- Pilih Jenis Bullying --</option>
+                                <option value="Fisik">Fisik (Memukul, Menendang, Merusak Barang)</option>
+                                <option value="Verbal">Verbal (Memaki, Mengejek, Mengancam)</option>
+                                <option value="Cyberbullying">Cyberbullying (Media Sosial, Chat Group, Doxxing)</option>
+                                <option value="Sosial/Relasional">Sosial/Relasional (Mengucilkan, Menyebar Rumor)</option>
+                                <option value="Pelecehan Seksual">Pelecehan Seksual / Verbal Seksual</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <!-- Tingkat Urgensi -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Urgensi / Kebutuhan Penanganan <span class="text-rose-500">*</span></label>
+                            <select id="urgencyLevel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                <option value="Sedang" selected>Sedang (Butuh penanganan biasa)</option>
+                                <option value="Tinggi">Tinggi (Berulang & berdampak mental/fisik)</option>
+                                <option value="Darurat">Darurat (Ancaman fisik serius / Butuh Pertolongan Segera)</option>
+                            </select>
+                        </div>
+
+                        <!-- Tanggal & Jam Kejadian -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kejadian <span class="text-rose-500">*</span></label>
+                            <input type="date" id="incidentDate" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Perkiraan Jam Kejadian <span class="text-rose-500">*</span></label>
+                            <input type="time" id="incidentTime" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Lokasi Kejadian -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Kejadian <span class="text-rose-500">*</span></label>
+                            <select id="locationSelect" required onchange="handleLocationChange(this)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                <option value="" disabled selected>-- Pilih Lokasi --</option>
+                                <option value="Kantin Sekolah">Kantin Sekolah</option>
+                                <option value="Lapangan / Area Olahraga">Lapangan / Area Olahraga</option>
+                                <option value="Ruang Kelas">Ruang Kelas</option>
+                                <option value="Toilet Sekolah">Toilet Sekolah</option>
+                                <option value="Parkiran Sekolah">Parkiran Sekolah</option>
+                                <option value="Luar Lingkungan Sekolah">Luar Lingkungan Sekolah</option>
+                                <option value="Dunia Maya / Online (Sosmed)">Dunia Maya / Online (Sosmed)</option>
+                                <option value="Lainnya">Lainnya (Tuliskan spesifik)</option>
+                            </select>
+                        </div>
+                        <div id="customLocationContainer" class="hidden">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Detail Spesifik Lokasi <span class="text-rose-500">*</span></label>
+                            <input type="text" id="customLocation" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Contoh: Belakang Perpustakaan">
+                        </div>
+                    </div>
+
+                    <!-- Identitas Pelaku & Saksi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Identitas Pelaku & Saksi (Jika Diketahui) <span class="text-rose-500">*</span></label>
+                        <textarea id="perpetratorInfo" required rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Sebutkan Nama, Kelas, atau Ciri-ciri fisik pelaku & saksi yang melihat kejadian..."></textarea>
+                    </div>
+
+                    <!-- Chronology -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kronologi Kejadian Lengkap <span class="text-rose-500">*</span></label>
+                        <textarea id="chronology" required rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Ceritakan bagaimana perundungan terjadi secara rinci..."></textarea>
+                    </div>
+
+                    <!-- Upload Proof Mockup -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Bukti Pendukung (Foto / Tangkapan Layar / Chat)</label>
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer" onclick="document.getElementById('fileUpload').click()">
+                            <i data-lucide="upload-cloud" class="w-8 h-8 text-slate-400 mx-auto mb-1"></i>
+                            <p class="text-xs text-slate-600 font-medium">Klik untuk memilih file bukti (JPG, PNG, PDF)</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Maksimal 5MB (Simulasi Lampiran)</p>
+                            <input type="file" id="fileUpload" class="hidden" onchange="handleFileSelected(this)">
+                            <p id="fileNameDisplay" class="text-xs text-indigo-600 font-semibold mt-2 hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold text-sm shadow-lg flex items-center space-x-2 transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Kirim Laporan Pengaduan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tab Content 2: Tracking Status & Edit -->
+            <div id="siswaTabTrack" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8 hidden">
+                <div class="max-w-xl mx-auto space-y-6">
+                    <div class="text-center">
+                        <h3 class="text-lg font-bold text-slate-900">Lacak Status Pengaduan Anda</h3>
+                        <p class="text-xs text-slate-500 mt-1">Masukkan Kode Tiket unik yang kamu dapatkan saat mengirimkan laporan.</p>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="flex space-x-2">
+                        <div class="relative flex-1">
+                            <i data-lucide="ticket" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" id="trackTicketInput" class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: REP-2026-X89A">
+                        </div>
+                        <button onclick="searchTicket()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center space-x-1">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            <span>Cari</span>
+                        </button>
+                    </div>
+
+                    <!-- Result Container -->
+                    <div id="ticketResultContainer" class="hidden space-y-6 border-t border-slate-200 pt-6">
+                        <!-- Details Overview -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-500">Kode Tiket:</span>
+                                <span id="resTicketCode" class="font-mono text-xs font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded"></span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-500">Jenis Perundungan:</span>
+                                <span id="resBullyingType" class="text-xs font-medium text-slate-800"></span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-500">Tanggal Dilaporkan:</span>
+                                <span id="resCreatedAt" class="text-xs text-slate-700"></span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-500">Pelapor:</span>
+                                <span id="resReporter" class="text-xs text-slate-700 font-medium"></span>
+                            </div>
+                        </div>
+
+                        <!-- Status Visual Timeline -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4">Progres Penanganan</h4>
+                            <div class="relative flex items-center justify-between">
+                                <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-slate-200 -z-10"></div>
+                                
+                                <!-- Step 1 -->
+                                <div class="flex flex-col items-center bg-white px-1">
+                                    <div id="stepDot-1" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">1</div>
+                                    <span class="text-[10px] font-medium mt-1 text-slate-600">Diterima</span>
+                                </div>
+                                <!-- Step 2 -->
+                                <div class="flex flex-col items-center bg-white px-1">
+                                    <div id="stepDot-2" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">2</div>
+                                    <span class="text-[10px] font-medium mt-1 text-slate-600">Investigasi</span>
+                                </div>
+                                <!-- Step 3 -->
+                                <div class="flex flex-col items-center bg-white px-1">
+                                    <div id="stepDot-3" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">3</div>
+                                    <span class="text-[10px] font-medium mt-1 text-slate-600">Mediasi/Tindakan</span>
+                                </div>
+                                <!-- Step 4 -->
+                                <div class="flex flex-col items-center bg-white px-1">
+                                    <div id="stepDot-4" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600">4</div>
+                                    <span class="text-[10px] font-medium mt-1 text-slate-600">Selesai</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Notes / Feedback for Student -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                            <h5 class="text-xs font-semibold text-amber-800 flex items-center space-x-1 mb-1">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                                <span>Pesan / Update dari Guru BK:</span>
+                            </h5>
+                            <p id="resAdminFeedback" class="text-xs text-amber-900 leading-relaxed italic">Belum ada catatan khusus.</p>
+                        </div>
+
+                        <!-- Edit / Append Extra Info -->
+                        <div class="border-t border-slate-200 pt-4">
+                            <h5 class="text-xs font-semibold text-slate-800 mb-2">Tambah Keterangan / Bukti Tambahan</h5>
+                            <textarea id="appendInfoInput" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ada fakta atau bukti baru yang ingin kamu tambahkan? Tulis di sini..."></textarea>
+                            <button onclick="saveAppendedInfo()" class="mt-2 bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center space-x-1">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>Simpan Tambahan Informasi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+        <div id="adminView" class="space-y-6 hidden">
+            
+            <!-- Dashboard Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 text-indigo-600"></i>
+                        <span>Dashboard Manajemen Pengaduan (Guru BK / Keamanan)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Kelola, investigasi, dan tindak lanjuti laporan perundungan siswa.</p>
+                </div>
+                <button onclick="exportData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 flex items-center space-x-1 self-start sm:self-auto">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Ekspor Data (Excel/CSV)</span>
+                </button>
+            </div>
+
+            <!-- Camera AI Panel -->
+            <div id="cameraPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                            <i data-lucide="cctv" class="w-5 h-5 text-rose-600"></i>
+                            <span>Pantauan Kamera AI</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Deteksi otomatis pola mencurigakan: pengepungan, gerakan tangan agresif, siswa terjatuh, dan berlama-lama di zona rawan. Hasil AI wajib diverifikasi petugas.</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span id="camStatusBadge" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">Memuat...</span>
+                        <button id="camPauseBtn" onclick="toggleCameraPause()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300">Jeda</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-slate-900 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+                        <img id="cameraFeed" alt="Video kamera" class="w-full h-full object-contain">
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                                <p class="text-slate-500">Orang terdeteksi</p>
+                                <p id="camPersons" class="text-lg font-bold text-slate-900">-</p>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                                <p class="text-slate-500">FPS</p>
+                                <p id="camFps" class="text-lg font-bold text-slate-900">-</p>
+                            </div>
+                        </div>
+                        <p id="camInfo" class="text-[11px] text-slate-500"></p>
+                        <p id="camError" class="text-[11px] text-rose-600 hidden"></p>
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Peringatan Kamera Terbaru</h4>
+                        <div id="camEventList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stat Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs text-slate-500 font-medium">Total Laporan</p>
+                    <h3 id="statTotal" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-amber-500">
+                    <p class="text-xs text-amber-600 font-semibold">Dalam Proses</p>
+                    <h3 id="statProcess" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-rose-500">
+                    <p class="text-xs text-rose-600 font-semibold">Urgensi Tinggi / Darurat</p>
+                    <h3 id="statUrgent" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-emerald-500">
+                    <p class="text-xs text-emerald-600 font-semibold">Selesai / Tuntas</p>
+                    <h3 id="statCompleted" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+            </div>
+
+            <!-- Filter Controls & Search -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <select id="filterStatus" onchange="renderAdminTable()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white outline-none">
+                        <option value="ALL">Semua Status</option>
+                        <option value="Diterima">Diterima</option>
+                        <option value="Diproses">Diproses / Investigasi</option>
+                        <option value="Mediasi">Mediasi / Konseling</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+
+                    <select id="filterUrgency" onchange="renderAdminTable()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white outline-none">
+                        <option value="ALL">Semua Urgensi</option>
+                        <option value="Sedang">Urgensi Sedang</option>
+                        <option value="Tinggi">Urgensi Tinggi</option>
+                        <option value="Darurat">Urgensi Darurat</option>
+                    </select>
+
+                    <select id="filterSource" onchange="renderAdminTable()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white outline-none">
+                        <option value="ALL">Semua Sumber</option>
+                        <option value="siswa">Laporan Siswa</option>
+                        <option value="kamera">Deteksi Kamera AI</option>
+                    </select>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                    <input type="text" id="adminSearchInput" onkeyup="renderAdminTable()" placeholder="Cari tiket, nama, lokasi..." class="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-xs outline-none">
+                </div>
+            </div>
+
+            <!-- Reports Data Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4">Kode Tiket</th>
+                                <th class="p-4">Tanggal & Waktu</th>
+                                <th class="p-4">Pelapor</th>
+                                <th class="p-4">Jenis Perundungan</th>
+                                <th class="p-4">Lokasi</th>
+                                <th class="p-4">Urgensi</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-slate-100">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            &copy; 2026 SIPERUNDUNG - Sistem Proteksi Siswa. Dikembangkan untuk Keamanan & Kesejahteraan Siswa SMA.
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATIONS (peringatan kamera baru) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 w-80 max-w-[calc(100vw-2rem)]"></div>
+
+    <!-- ==================== MODALS & DRAWERS ==================== -->
+
+    <!-- EMERGENCY CALL MODAL -->
+    <div id="emergencyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in duration-200">
+            <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2 text-rose-600">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 animate-bounce"></i>
+                    <h3 class="text-lg font-bold">Kontak Layanan Darurat</h3>
+                </div>
+                <button onclick="toggleModal('emergencyModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Jika kamu atau temanmu sedang berada dalam bahaya fisik langsung, ancaman serius, atau membutuhkan penanganan psikologis secepatnya, hubungi nomor di bawah ini:
+            </p>
+
+            <div class="space-y-3">
+                <!-- Contact 1 -->
+                <a href="tel:081234567890" class="flex items-center justify-between bg-rose-50 border border-rose-200 p-3 rounded-xl hover:bg-rose-100 transition">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-rose-600 text-white p-2 rounded-lg">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-rose-900">Hotline Tim BK / Konselor Sekolah</p>
+                            <p class="text-[11px] text-rose-700">0812-3456-7890 (Siaga 24 Jam)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-rose-700 bg-white px-2 py-1 rounded shadow-sm">Panggil</span>
+                </a>
+
+                <!-- Contact 2 -->
+                <a href="tel:089876543210" class="flex items-center justify-between bg-slate-50 border border-slate-200 p-3 rounded-xl hover:bg-slate-100 transition">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-slate-800 text-white p-2 rounded-lg">
+                            <i data-lucide="shield" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">Pos Keamanan / Satpam Sekolah</p>
+                            <p class="text-[11px] text-slate-600">0898-7654-3210</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-700 bg-white px-2 py-1 rounded shadow-sm">Panggil</span>
+                </a>
+
+                <!-- Contact 3 -->
+                <a href="tel:112" class="flex items-center justify-between bg-blue-50 border border-blue-200 p-3 rounded-xl hover:bg-blue-100 transition">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-blue-600 text-white p-2 rounded-lg">
+                            <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-blue-900">Layanan Darurat Nasional / Mental Health</p>
+                            <p class="text-[11px] text-blue-700">Call Center 112</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-blue-700 bg-white px-2 py-1 rounded shadow-sm">Panggil</span>
+                </a>
+            </div>
+
+            <div class="bg-slate-100 p-3 rounded-xl text-[11px] text-slate-500 text-center">
+                Kerahasian lokasi dan identitasmu terlindungi saat melakukan panggilan darurat.
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL (TICKET CREATED) -->
+    <div id="successModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                <i data-lucide="check-circle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Laporan Berhasil Terkirim!</h3>
+            <p class="text-xs text-slate-600">
+                Laporanmu telah berhasil masuk ke sistem pengaduan sekolah dan notifikasi instan telah dikirimkan ke Guru BK.
+            </p>
+            <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-xl">
+                <p class="text-[11px] text-indigo-700 font-medium">SIMPAN KODE TIKET ANDA:</p>
+                <p id="createdTicketCode" class="text-lg font-mono font-bold text-indigo-900 select-all my-1"></p>
+                <p class="text-[10px] text-indigo-600">Gunakan kode ini untuk mengecek progres penanganan laporan.</p>
+            </div>
+            <button onclick="closeSuccessModalAndTrack()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold transition">
+                Lacak Status Laporan Sekarang
+            </button>
+        </div>
+    </div>
+
+    <!-- ADMIN DETAIL & ACTION DRAWER/MODAL -->
+    <div id="adminDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-end">
+        <div class="bg-white h-full max-w-lg w-full p-6 shadow-2xl overflow-y-auto space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-4">
+                <h3 class="text-base font-bold text-slate-900">Detail & Tindak Lanjut Pengaduan</h3>
+                <button onclick="toggleModal('adminDetailModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Detail Info -->
+            <div class="space-y-4 text-xs">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Kode Tiket:</span>
+                        <span id="detailTicketCode" class="font-mono font-bold text-indigo-700"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pelapor:</span>
+                        <span id="detailReporter" class="font-medium text-slate-900"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Waktu Kejadian:</span>
+                        <span id="detailDateTime" class="text-slate-700"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Lokasi:</span>
+                        <span id="detailLocation" class="text-slate-700 font-medium"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-slate-700 block mb-1">Identitas Pelaku & Saksi:</span>
+                    <p id="detailPerpetrator" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-700 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-slate-700 block mb-1">Kronologi Kejadian:</span>
+                    <p id="detailChronology" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <div id="detailAppendedInfoContainer" class="hidden">
+                    <span class="font-semibold text-amber-700 block mb-1">Keterangan Tambahan Dari Siswa:</span>
+                    <p id="detailAppendedInfo" class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-amber-900 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <span class="font-semibold text-slate-700 block mb-1">Lampiran / Bukti:</span>
+                    <div id="detailProof" class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-slate-600 flex items-center space-x-2">
+                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+                        <span id="detailProofName">Tidak ada lampiran file.</span>
+                    </div>
+                </div>
+
+                <div id="detailSnapshotContainer" class="hidden">
+                    <span class="font-semibold text-slate-700 block mb-1">Cuplikan Kamera:</span>
+                    <a id="detailSnapshotLink" target="_blank" rel="noopener">
+                        <img id="detailSnapshot" alt="Cuplikan kamera" class="w-full rounded-xl border border-slate-200">
+                    </a>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <!-- Admin Action Form -->
+                <div class="space-y-4 pt-2">
+                    <h4 class="font-bold text-slate-900 text-sm">Formulir Tindak Lanjut Guru BK</h4>
+                    
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Update Status Penanganan</label>
+                        <select id="updateStatusSelect" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white outline-none">
+                            <option value="Diterima">1. Diterima (Laporan baru masuk)</option>
+                            <option value="Diproses">2. Diproses / Investigasi Kebenaran</option>
+                            <option value="Mediasi">3. Mediasi / Konseling Pihak Terlibat</option>
+                            <option value="Selesai">4. Selesai (Kasus tuntas)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Catatan Internal / Pesan untuk Pelapor</label>
+                        <textarea id="updateAdminNotes" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs outline-none" placeholder="Tulis catatan perkembangan penanganan atau instruksi untuk pelapor..."></textarea>
+                    </div>
+
+                    <!-- Notification Simulator Checkbox -->
+                    <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 flex items-center space-x-2">
+                        <input type="checkbox" id="sendNotificationCheck" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <label for="sendNotificationCheck" class="text-[11px] font-medium text-indigo-900 cursor-pointer">
+                            Simulasikan Kirim Notifikasi Otomatis (WhatsApp/Email) ke Siswa
+                        </label>
+                    </div>
+
+                    <button onclick="saveAdminAction()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-semibold text-xs shadow-md transition flex items-center justify-center space-x-1">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Simpan Perubahan & Notifikasi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC & STATE MANAGEMENT -->
+    <script>
+        // Data laporan disimpan di server lokal (app.py), bukan localStorage,
+        // supaya laporan siswa dan peringatan kamera terlihat oleh Guru BK di perangkat lain.
+        let reportsData = [];
+        let selectedReportIdForAdmin = null;
+        let adminKey = null;
+        let pollTimer = null;
+        let knownReportIds = null;
+        let cameraPaused = false;
+
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        async function api(path, options = {}) {
+            const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+            if (adminKey) headers['X-Admin-Key'] = adminKey;
+            const res = await fetch(path, { ...options, headers });
+            if (!res.ok) {
+                const err = new Error(`HTTP ${res.status}`);
+                err.status = res.status;
+                throw err;
+            }
+            return res.json();
+        }
+
+        window.onload = function() {
+            lucide.createIcons();
+            document.getElementById('incidentDate').value = new Date().toISOString().split('T')[0];
+        };
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.toggle('hidden');
+        }
+
+        // Role Switching (Siswa vs Admin)
+        async function switchRole(role) {
+            const siswaView = document.getElementById('siswaView');
+            const adminView = document.getElementById('adminView');
+            const btnSiswa = document.getElementById('btnRoleSiswa');
+            const btnAdmin = document.getElementById('btnRoleAdmin');
+            const activeCls = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-indigo-600 shadow-sm";
+            const idleCls = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900";
+
+            if (role === 'siswa') {
+                stopAdminPolling();
+                siswaView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                btnSiswa.className = activeCls;
+                btnAdmin.className = idleCls;
+                return;
+            }
+            if (pollTimer) return;  // sudah di dashboard admin
+
+            const pass = prompt("Masukan Kode Akses Admin / Guru BK:");
+            if (pass === null) return;
+            adminKey = pass;
+            try {
+                await api('/api/admin/check');
+            } catch (e) {
+                adminKey = null;
+                alert(e.status === 401 ? "Kode akses salah!" : "Server tidak dapat dihubungi.");
+                return;
+            }
+            siswaView.classList.add('hidden');
+            adminView.classList.remove('hidden');
+            btnAdmin.className = activeCls;
+            btnSiswa.className = idleCls;
+            startAdminPolling();
+        }
+
+        function switchSiswaTab(tab) {
+            const create = tab === 'create';
+            const activeCls = "pb-3 border-b-2 border-indigo-600 text-indigo-600 font-semibold flex items-center space-x-2";
+            const idleCls = "pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2";
+            document.getElementById('siswaTabCreate').classList.toggle('hidden', !create);
+            document.getElementById('siswaTabTrack').classList.toggle('hidden', create);
+            document.getElementById('tabBtnCreate').className = create ? activeCls : idleCls;
+            document.getElementById('tabBtnTrack').className = create ? idleCls : activeCls;
+        }
+
+        function toggleIdentityFields(isAnon) {
+            document.getElementById('reporterFields').classList.toggle('hidden', isAnon);
+            document.getElementById('reporterName').required = !isAnon;
+            document.getElementById('reporterClass').required = !isAnon;
+        }
+
+        function handleLocationChange(select) {
+            const isOther = select.value === 'Lainnya';
+            document.getElementById('customLocationContainer').classList.toggle('hidden', !isOther);
+            document.getElementById('customLocation').required = isOther;
+        }
+
+        function handleFileSelected(input) {
+            const display = document.getElementById('fileNameDisplay');
+            if (input.files && input.files[0]) {
+                display.innerText = "File Terpilih: " + input.files[0].name;
+                display.classList.remove('hidden');
+            }
+        }
+
+        // ==================== SISWA ==================== //
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const isAnon = document.querySelector('input[name="isAnonymous"]:checked').value === 'true';
+            const locationSel = document.getElementById('locationSelect').value;
+            const fileInput = document.getElementById('fileUpload');
+
+            const payload = {
+                isAnonymous: isAnon,
+                reporterName: document.getElementById('reporterName').value,
+                reporterClass: document.getElementById('reporterClass').value,
+                bullyingType: document.getElementById('bullyingType').value,
+                urgencyLevel: document.getElementById('urgencyLevel').value,
+                incidentDate: document.getElementById('incidentDate').value,
+                incidentTime: document.getElementById('incidentTime').value,
+                location: locationSel === 'Lainnya' ? document.getElementById('customLocation').value : locationSel,
+                perpetratorInfo: document.getElementById('perpetratorInfo').value,
+                chronology: document.getElementById('chronology').value,
+                proofFile: (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : "Tidak ada lampiran"
+            };
+
+            let report;
+            try {
+                report = await api('/api/reports', { method: 'POST', body: JSON.stringify(payload) });
+            } catch (err) {
+                alert("Laporan gagal dikirim. Pastikan server SIPERUNDUNG berjalan, lalu coba lagi.");
+                return;
+            }
+
+            document.getElementById('createdTicketCode').innerText = report.id;
+            toggleModal('successModal');
+
+            document.getElementById('reportForm').reset();
+            document.getElementById('fileNameDisplay').classList.add('hidden');
+            document.getElementById('incidentDate').value = new Date().toISOString().split('T')[0];
+            handleLocationChange(document.getElementById('locationSelect'));
+            toggleIdentityFields(false);
+        }
+
+        function closeSuccessModalAndTrack() {
+            const ticket = document.getElementById('createdTicketCode').innerText;
+            toggleModal('successModal');
+            switchSiswaTab('track');
+            document.getElementById('trackTicketInput').value = ticket;
+            searchTicket();
+        }
+
+        async function searchTicket() {
+            const code = document.getElementById('trackTicketInput').value.trim().toUpperCase();
+            const container = document.getElementById('ticketResultContainer');
+            if (!code) {
+                alert("Silakan masukkan Kode Tiket terlebih dahulu.");
+                return;
+            }
+
+            let report;
+            try {
+                report = await api('/api/reports/' + encodeURIComponent(code));
+            } catch (e) {
+                alert(e.status === 404
+                    ? "Kode Tiket tidak ditemukan. Pastikan Anda mengetikkan kode yang benar (Contoh: REP-2026-X89A)."
+                    : "Server tidak dapat dihubungi.");
+                container.classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('resTicketCode').innerText = report.id;
+            document.getElementById('resBullyingType').innerText = report.bullyingType;
+            document.getElementById('resCreatedAt').innerText = report.createdAt;
+            document.getElementById('resReporter').innerText = report.isAnonymous ? "Anonim (Rahasia)" : `${report.reporterName} (${report.reporterClass})`;
+            document.getElementById('resAdminFeedback').innerText = report.adminFeedback || "Belum ada catatan khusus dari Guru BK.";
+            updateTimelineVisualizer(report.status);
+            container.classList.remove('hidden');
+        }
+
+        function updateTimelineVisualizer(status) {
+            const activeStep = { Diterima: 1, Diproses: 2, Mediasi: 3, Selesai: 4 }[status] || 1;
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`stepDot-${i}`).className = i <= activeStep
+                    ? "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600 text-white shadow-md"
+                    : "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-600";
+            }
+        }
+
+        async function saveAppendedInfo() {
+            const code = document.getElementById('resTicketCode').innerText;
+            const extraText = document.getElementById('appendInfoInput').value.trim();
+            if (!extraText) {
+                alert("Tuliskan keterangan tambahan terlebih dahulu.");
+                return;
+            }
+            try {
+                await api(`/api/reports/${encodeURIComponent(code)}/append`, { method: 'POST', body: JSON.stringify({ text: extraText }) });
+            } catch (e) {
+                alert("Gagal menyimpan keterangan tambahan.");
+                return;
+            }
+            alert("Keterangan tambahan berhasil disimpan dan terkirim ke admin!");
+            document.getElementById('appendInfoInput').value = "";
+        }
+
+        // ==================== ADMIN ==================== //
+
+        function startAdminPolling() {
+            knownReportIds = null;
+            document.getElementById('cameraFeed').src = '/video_feed?key=' + encodeURIComponent(adminKey);
+            refreshAdmin();
+            pollTimer = setInterval(refreshAdmin, 4000);
+        }
+
+        function stopAdminPolling() {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            document.getElementById('cameraFeed').removeAttribute('src');  // hentikan stream video
+        }
+
+        async function refreshAdmin() {
+            let reports, cam;
+            try {
+                [reports, cam] = await Promise.all([api('/api/reports'), api('/api/camera/status')]);
+            } catch (e) {
+                document.getElementById('camStatusBadge').innerText = 'Server terputus';
+                return;
+            }
+            const previous = knownReportIds;
+            knownReportIds = new Set(reports.map(r => r.id));
+            reportsData = reports;
+            renderAdminTable();
+            renderCameraPanel(cam);
+            if (previous) reports.filter(r => !previous.has(r.id) && r.source === 'kamera').forEach(showCameraToast);
+        }
+
+        function snapshotUrl(name) {
+            return '/snapshots/' + encodeURIComponent(name) + '?key=' + encodeURIComponent(adminKey);
+        }
+
+        function renderCameraPanel(cam) {
+            const badge = document.getElementById('camStatusBadge');
+            const pauseBtn = document.getElementById('camPauseBtn');
+            const errEl = document.getElementById('camError');
+            const badgeCls = "px-2 py-1 rounded-lg text-[11px] font-semibold ";
+
+            if (!cam.enabled) {
+                badge.className = badgeCls + "bg-slate-100 text-slate-600";
+                badge.innerText = 'Kamera nonaktif';
+                pauseBtn.classList.add('hidden');
+                document.getElementById('camInfo').innerText = 'Server dijalankan dengan --no-camera.';
+            } else {
+                cameraPaused = cam.paused;
+                pauseBtn.classList.remove('hidden');
+                pauseBtn.innerText = cam.paused ? 'Lanjutkan' : 'Jeda';
+                if (cam.paused) {
+                    badge.className = badgeCls + "bg-amber-100 text-amber-700";
+                    badge.innerText = 'Dijeda';
+                } else if (cam.online) {
+                    badge.className = badgeCls + "bg-emerald-100 text-emerald-700";
+                    badge.innerText = '● Live';
+                } else {
+                    badge.className = badgeCls + "bg-rose-100 text-rose-700";
+                    badge.innerText = 'Offline';
+                }
+                document.getElementById('camPersons').innerText = cam.online ? cam.persons : '-';
+                document.getElementById('camFps').innerText = cam.online ? cam.fps : '-';
+                document.getElementById('camInfo').innerText = `${cam.location} · sumber: ${cam.source} · ${cam.model} · ${cam.device || 'memuat model...'}`;
+                errEl.innerText = cam.error || '';
+                errEl.classList.toggle('hidden', !cam.error);
+            }
+
+            const camReports = reportsData.filter(r => r.source === 'kamera').slice(0, 8);
+            document.getElementById('camEventList').innerHTML = camReports.length ? camReports.map(r => `
+                <button onclick="openAdminDetailModal('${esc(r.id)}')" class="w-full flex items-center gap-2 text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg p-2">
+                    <img src="${esc(snapshotUrl(r.snapshot))}" alt="" class="w-16 h-10 object-cover rounded">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold text-slate-800 truncate">${esc(r.chronology.split('\n')[0])}</p>
+                        <p class="text-[10px] text-slate-500">${esc(r.createdAt)} ${urgencyBadge(r.urgencyLevel)} ${statusBadge(r.status)}</p>
+                    </div>
+                </button>`).join('') : '<p class="text-[11px] text-slate-400">Belum ada peringatan.</p>';
+        }
+
+        async function toggleCameraPause() {
+            try {
+                const status = await api('/api/camera/pause', { method: 'POST', body: JSON.stringify({ paused: !cameraPaused }) });
+                renderCameraPanel({ enabled: true, ...status });
+            } catch (e) {
+                alert("Gagal mengubah status kamera.");
+            }
+        }
+
+        function showCameraToast(r) {
+            const toast = document.createElement('div');
+            const color = { Darurat: 'border-rose-500', Tinggi: 'border-amber-500' }[r.urgencyLevel] || 'border-indigo-500';
+            toast.className = `bg-white border-l-4 ${color} shadow-xl rounded-xl p-3 cursor-pointer`;
+            toast.innerHTML = `
+                <p class="text-xs font-bold text-slate-900">⚠ Peringatan Kamera: ${esc(r.urgencyLevel)}</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">${esc(r.chronology.split('\n')[0])}</p>
+                <p class="text-[10px] text-slate-400 mt-1">${esc(r.location)} · ${esc(r.createdAt)} · klik untuk detail</p>`;
+            toast.onclick = () => { openAdminDetailModal(r.id); toast.remove(); };
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 10000);
+        }
+
+        function urgencyBadge(level) {
+            const cls = { Tinggi: 'bg-amber-100 text-amber-700', Darurat: 'bg-rose-100 text-rose-700 animate-pulse' }[level] || 'bg-slate-100 text-slate-700';
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${esc(level)}</span>`;
+        }
+
+        function statusBadge(status) {
+            const map = {
+                Diterima: ['Diterima', 'bg-amber-50 text-amber-700 border border-amber-200'],
+                Diproses: ['Investigasi', 'bg-blue-50 text-blue-700 border border-blue-200'],
+                Mediasi: ['Mediasi', 'bg-purple-50 text-purple-700 border border-purple-200'],
+                Selesai: ['Selesai', 'bg-emerald-50 text-emerald-700 border border-emerald-200']
+            };
+            const [label, cls] = map[status] || [status, 'bg-slate-100 text-slate-700'];
+            return `<span class="px-2 py-0.5 rounded text-[10px] font-semibold ${cls}">${esc(label)}</span>`;
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            const statusFilter = document.getElementById('filterStatus').value;
+            const urgencyFilter = document.getElementById('filterUrgency').value;
+            const sourceFilter = document.getElementById('filterSource').value;
+            const searchQuery = document.getElementById('adminSearchInput').value.toLowerCase();
+
+            const filtered = reportsData.filter(r =>
+                (statusFilter === 'ALL' || r.status === statusFilter) &&
+                (urgencyFilter === 'ALL' || r.urgencyLevel === urgencyFilter) &&
+                (sourceFilter === 'ALL' || (r.source === 'kamera' ? 'kamera' : 'siswa') === sourceFilter) &&
+                [r.id, r.reporterName, r.location, r.bullyingType].some(v => String(v).toLowerCase().includes(searchQuery))
+            );
+
+            document.getElementById('statTotal').innerText = reportsData.length;
+            document.getElementById('statProcess').innerText = reportsData.filter(r => r.status === 'Diproses' || r.status === 'Mediasi').length;
+            document.getElementById('statUrgent').innerText = reportsData.filter(r => r.urgencyLevel === 'Tinggi' || r.urgencyLevel === 'Darurat').length;
+            document.getElementById('statCompleted').innerText = reportsData.filter(r => r.status === 'Selesai').length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada laporan yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const reporter = r.source === 'kamera'
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">AI Kamera</span> <span class="text-[10px] text-slate-400">${esc(r.reporterClass)}</span>`
+                    : r.isAnonymous ? '<span class="italic text-slate-400">Anonim</span>' : `${esc(r.reporterName)} (${esc(r.reporterClass)})`;
+                return `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="p-4 font-mono font-bold text-indigo-600">${esc(r.id)}</td>
+                    <td class="p-4">${esc(r.incidentDate)} <br><span class="text-[10px] text-slate-400">${esc(r.incidentTime)}</span></td>
+                    <td class="p-4 font-medium">${reporter}</td>
+                    <td class="p-4">${esc(r.bullyingType)}</td>
+                    <td class="p-4">${esc(r.location)}</td>
+                    <td class="p-4">${urgencyBadge(r.urgencyLevel)}</td>
+                    <td class="p-4">${statusBadge(r.status)}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="openAdminDetailModal('${esc(r.id)}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1 mx-auto">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>Tindak Lanjut</span>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openAdminDetailModal(ticketId) {
+            const report = reportsData.find(r => r.id === ticketId);
+            if (!report) return;
+            selectedReportIdForAdmin = ticketId;
+
+            document.getElementById('detailTicketCode').innerText = report.id;
+            document.getElementById('detailReporter').innerText = report.isAnonymous ? "Anonim (Rahasia)" : `${report.reporterName} (${report.reporterClass})`;
+            document.getElementById('detailDateTime').innerText = `${report.incidentDate} (Jam ${report.incidentTime})`;
+            document.getElementById('detailLocation').innerText = report.location;
+            document.getElementById('detailPerpetrator').innerText = report.perpetratorInfo;
+            document.getElementById('detailChronology').innerText = report.chronology;
+            document.getElementById('detailProofName').innerText = report.proofFile || "Tidak ada lampiran.";
+
+            document.getElementById('detailAppendedInfo').innerText = report.appendedInfo || '';
+            document.getElementById('detailAppendedInfoContainer').classList.toggle('hidden', !report.appendedInfo);
+
+            if (report.snapshot) {
+                const url = snapshotUrl(report.snapshot);
+                document.getElementById('detailSnapshot').src = url;
+                document.getElementById('detailSnapshotLink').href = url;
+            }
+            document.getElementById('detailSnapshotContainer').classList.toggle('hidden', !report.snapshot);
+
+            document.getElementById('updateStatusSelect').value = report.status;
+            document.getElementById('updateAdminNotes').value = report.adminFeedback || "";
+            document.getElementById('adminDetailModal').classList.remove('hidden');
+        }
+
+        async function saveAdminAction() {
+            if (!selectedReportIdForAdmin) return;
+            const newStatus = document.getElementById('updateStatusSelect').value;
+            const sendNotif = document.getElementById('sendNotificationCheck').checked;
+            try {
+                await api('/api/reports/' + encodeURIComponent(selectedReportIdForAdmin), {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: newStatus, adminFeedback: document.getElementById('updateAdminNotes').value })
+                });
+            } catch (e) {
+                alert("Gagal menyimpan perubahan.");
+                return;
+            }
+            toggleModal('adminDetailModal');
+            await refreshAdmin();
+            alert(sendNotif
+                ? `[SIMULASI NOTIFIKASI SENT]\nNotifikasi pembaruan status (${newStatus}) telah berhasil dikirimkan ke kontak pelapor via WhatsApp/Email API.`
+                : "Status penanganan berhasil diperbarui!");
+        }
+
+        function exportData() {
+            const cols = ['id', 'createdAt', 'source', 'reporterName', 'reporterClass', 'bullyingType', 'urgencyLevel',
+                'incidentDate', 'incidentTime', 'location', 'perpetratorInfo', 'chronology', 'proofFile', 'status', 'adminFeedback', 'appendedInfo'];
+            const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const csv = [cols.join(','), ...reportsData.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+            a.download = `siperundung_laporan_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+    </script>
+</body>
+</html>
