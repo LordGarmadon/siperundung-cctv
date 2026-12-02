@@ -15,6 +15,15 @@ if errorlevel 1 (
 python --version
 
 echo [2/7] Menyiapkan virtual environment .venv...
+rem .venv hasil salinan dari PC lain (misalnya ikut di file .rar) menunjuk ke Python milik PC itu
+rem dan tidak bisa dipakai di sini: buang dan buat ulang.
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import pip" >nul 2>nul
+    if errorlevel 1 (
+        echo .venv lama tidak bisa dipakai di PC ini, membuat ulang...
+        rmdir /s /q .venv
+    )
+)
 if not exist ".venv\Scripts\python.exe" (
     python -m venv .venv
     if errorlevel 1 goto :fail
